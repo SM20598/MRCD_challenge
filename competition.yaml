@@ -1,0 +1,196 @@
+# This file contains the main settings of the benchmark
+# Learn more here: https://github.com/codalab/codabench/wiki/Yaml-Structure
+title: MRCD-Challenge
+version: 2 # this means that it is a Codabench bundle
+description: A competitive outdoor SLAM challenge for robots in open-space campus environments.
+image: logo.png
+registration_auto_approve: True  # do not require approval from organizers to join
+make_programs_available: True # if true participants can have a look at ingestion and scoring program
+make_input_data_available: False # if true, participants can access input data
+docker_image: professionalnestbuilder/mrcd_evaluation:latest # the Docker image in which submissions are run
+contact_email: noel.blunder@tuhh.de
+enable_detailed_results: True
+
+# Documentation web pages
+terms: pages/terms.md
+pages:
+  - title: Overview
+    file: pages/overview.md
+  - title: Data
+    file: pages/data.md
+  - title: Evaluation
+    file: pages/evaluation.md
+
+# Definition of the tasks
+tasks:
+- index: 0
+  name: SLAM_evaluation
+  description: 'Comparison of SLAM trajectory to ground truth.'
+  is_public: false
+  input_data: alley_fast/trajectory             # Input data is given to the submitted code (X)
+  reference_data: alley_fast/ground_truth       # Reference data is the ground truth (y)
+  scoring_program: scoring_program              # The scoring program compares predictions and ground truth
+# IF SEQUENCES ARE DEFINED AS SINGLE TASKS
+# - index: 0
+#   name: Alley Fast
+#   description: 'Fast robot motion with close-contact vehicle scenario and ground level variation during a cloudy day.'
+#   is_public: false
+#   input_data: alley_fast/trajectory             # Input data is given to the submitted code (X)
+#   reference_data: alley_fast/ground_truth       # Reference data is the ground truth (y)
+#   scoring_program: scoring_program              # The scoring program compares predictions and ground truth
+#   ingestion_program: ingestion_program          # The ingestion program takes a code submission and generates predictions
+# - index: 1
+#   name: Alley Loop
+#   description: 'Long, looped back-and-forth sequence featuring wide-space areas, narrow pathways and strong ground level diversity during bright sun light.'
+#   is_public: false
+#   input_data: alley_loop/trajectory
+#   reference_data: alley_loop/ground_truth
+#   scoring_program: scoring_alley_fast
+#   ingestion_program: ingestion_program
+# - index: 2
+#   name: Grove Clockwise
+#   description: 'Rainy weather conditions with wet slippery surface conditions in a greeny scenery featuring loop-closure.'
+#   is_public: false
+#   input_data: grove_clockwise/trajectory
+#   reference_data: grove_clockwise/ground_truth
+#   scoring_program: scoring_program
+#   ingestion_program: ingestion_program
+# - index: 3
+#   name: Grove Counterclockwise
+#   description: 'The counterclockwise direction of Grove Clockwise.'
+#   is_public: false
+#   input_data: grove_counterclockwise/trajectory
+#   reference_data: grove_counterclockwise/ground_truth
+#   scoring_program: scoring_program
+#   ingestion_program: ingestion_program
+# - index: 4
+#   name: Town Clockwise
+#   description: 'Bright daylight wide-space sequence featuring final loop-closure challenge and ground texture variation in a city-like environment.'
+#   is_public: false
+#   input_data: town_clockwise/trajectory
+#   reference_data: town_clockwise/ground_truth
+#   scoring_program: scoring_program
+#   ingestion_program: ingestion_program
+# - index: 5
+#   name: Town CounterClockwise
+#   description: 'The counterclockwise direction of Town Clockwise.'
+#   is_public: false
+#   input_data: town_counterclockwise/trajectory
+#   reference_data: town_counterclockwise/ground_truth
+#   scoring_program: scoring_program
+#   ingestion_program: ingestion_program
+# - index: 6
+#   name: Town Courtyard
+#   description: 'A short close-contact sequence in pedestrian-like area during a cloudily day, featuring narrow navigation between flower beds.'
+#   is_public: false
+#   input_data: town_courtyard/trajectory
+#   reference_data: town_courtyard/ground_truth
+#   scoring_program: scoring_program
+#   ingestion_program: ingestion_program
+# - index: 7
+#   name: Town Trees
+#   description: 'White-sky weather conditions in a highly challenging mapping sequence featuring cobblestone ground texture and slalom course between trees.'
+#   is_public: false
+#   input_data: town_trees/trajectory
+#   reference_data: town_trees/ground_truth
+#   scoring_program: scoring_program
+#   ingestion_program: ingestion_program
+solutions: []
+
+# Sample code submission
+# /!\ Solution is an example submission, NOT the ground truth /!\
+solutions:
+  - index: 0
+    tasks:
+    - 0
+    - 1
+    path: solution/
+
+# There are 2 phases: development phase and final phase
+# Each one is linked to a task
+phases:
+- index: 0
+  name: Longevity SLAM challenge
+  description: 'To ensure longtime competition, our challenge has a non-ending single phase only..'
+  start: 2-1-2026 # Never ends
+  max_submissions_per_day: 0
+  max_submissions: 0
+  execution_time_limit: 3600 # time limit in sec for this phase - TODO: maybe increase with more data?
+  tasks:
+  - 0
+  # - 1
+  # - 2
+  # - 3
+  # - 4
+  # - 5
+  # - 6
+  # - 7
+  # starting_kit: /path/to/starting/kit # path to a folder that participants can use to get started
+  # public_kit: /path/to/public/data # path to a folder that participants can download
+  solutions: []
+
+# Fact sheets to add more information in the leaderboard
+fact_sheet: {
+    "method_name": {
+        "key": "method_name",
+        "type": "text",
+        "title": "Method name",
+        "selection": "",
+        "is_required": "false",
+        "is_on_leaderboard": "true"
+    }
+}
+
+# Leaderboard
+leaderboards:
+- index: 0
+  title: Results
+  key: Results
+  submission_rule: "Add and Delete Multiple" # TODO: Test which options suits our competition best
+  columns:
+      - title: Average of ATEs across all sequences 
+        key: avg_ate
+        index: 0
+        sorting: asc
+        computation: avg
+        computation_indexes:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+      - title: Alley Fast
+        key: alle_fast
+        index: 1
+        sorting: asc
+      - title: Alley Loop
+        key: alley_loop
+        index: 2
+        sorting: asc
+      - title: Grove Clockwise
+        key: grove_clockwise
+        index: 3
+        sorting: asc
+      - title: Grove Counterclockwise
+        key: grove_counterclockwise
+        index: 4
+        sorting: asc
+      - title: Town Clockwise
+        key: town_clockwise
+        index: 5
+        sorting: asc
+      - title: Town Counterclockwise
+        key: town_counterclockwise
+        index: 6
+        sorting: asc
+      - title: Town Courtyard
+        key: town_courtyard
+        index: 7
+        sorting: asc
+      - title: Town Trees
+        key: town_trees
+        index: 8
+        sorting: asc
