@@ -17,9 +17,9 @@ pages:
   - title: Overview
     file: pages/overview.md
   - title: Data
-    file: pages/data.md
-  - title: Evaluation
-    file: pages/evaluation.md
+    file: pages/data.MRCD
+  - title: Terms & conditions
+    file: page/terms.md
 
 # Definition of the tasks
 tasks:
@@ -27,8 +27,8 @@ tasks:
   name: SLAM_evaluation
   description: 'Comparison of SLAM trajectory to ground truth.'
   is_public: false
-  input_data: alley_fast/trajectory             # Input data is given to the submitted code (X)
-  reference_data: alley_fast/ground_truth       # Reference data is the ground truth (y)
+  input_data: /app/input_data             # Input data is given to the submitted code (X)
+  reference_data: gtr       # Reference data is the ground truth (y)
   scoring_program: scoring_program              # The scoring program compares predictions and ground truth
 # IF SEQUENCES ARE DEFINED AS SINGLE TASKS
 # - index: 0
@@ -103,7 +103,6 @@ solutions:
   - index: 0
     tasks:
     - 0
-    - 1
     path: solution/
 
 # There are 2 phases: development phase and final phase
@@ -163,7 +162,7 @@ leaderboards:
           - 7
           - 8
       - title: Alley Fast
-        key: alle_fast
+        key: alley_fast
         index: 1
         sorting: asc
       - title: Alley Loop
