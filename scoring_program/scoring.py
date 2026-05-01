@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import shutil
 import glob
+from sys import argv
 
 
 ## EVO IMPORTS
@@ -31,14 +32,7 @@ from evo.core.transformations import euler_matrix as eul2rotm_
 from evo.core.transformations import euler_from_matrix as rotm2eul_
 
 
-#########
-# PATHS #
-#########
-input_dir = os.path.join('/app/input')    # Input from ingestion program
-gt_dir = 'gtr'  # Ground truth data
-output_dir = '/app/output/' # To write the scores
-score_file = os.path.join(output_dir, 'scores.json')          # Scores
-html_file = os.path.join(output_dir, 'detailed_results.html') # Detailed feedback
+
 
 
 ####################
@@ -46,7 +40,7 @@ html_file = os.path.join(output_dir, 'detailed_results.html') # Detailed feedbac
 ####################
 
 def makeSpline(x):
-    import Ceva
+    from ceva import Ceva
     with open(x) as file:
         header = file.readline()
         # Split the string by comma
@@ -57,14 +51,14 @@ def makeSpline(x):
             configs[kv[0]] = float(kv[1])
         return Ceva(int(configs["Order"]), configs["Dt"], configs["MinTime"], x)
 
-def load_gtr_dataframe():
+def load_gtr_dataframe(gt_dir):
     gtr_logs = glob.glob(f"{gt_dir}/*/spline_log.csv", recursive=True)
     df_gtr = pd.DataFrame(gtr_logs, columns=["log"])
 
     # Decode the sequence name
     df_gtr["seq"] = df_gtr["log"].apply(lambda x: os.path.basename(os.path.dirname(x)))
     df_gtr["spline"] = df_gtr["log"].apply(lambda x: makeSpline(x))
-
+    print(df_gtr["seq"])
     return df_gtr
 
 def calculate_metric(traj_gtr, traj_est):
@@ -181,7 +175,6 @@ def fig_to_b64(fig):
 # EVALUATION #
 ##############
 def evaluate_seq(test, p_West_Best, q_West_Best, T_B_Best, spline):
-    
     R_B_Best = T_B_Best[0:3, 0:3]
     q_Best_B = rotm2quat(R_B_Best.T)
     p_B_Best = T_B_Best[0:3, 3]
@@ -210,6 +203,7 @@ def evaluate_seq(test, p_West_Best, q_West_Best, T_B_Best, spline):
     q_W_B = gtr_pose_stamped[:, [7, 4, 5, 6]]
 
     # Calculate the error
+    
     traj_est = evotraj.PoseTrajectory3D(
         positions_xyz=p_West_B, orientations_quat_wxyz=q_West_B, timestamps=test
     )
@@ -227,23 +221,23 @@ def evaluate_seq(test, p_West_Best, q_West_Best, T_B_Best, spline):
 
     return (traj_est, traj_gtr, rmse)
 
-def evaluate_all() -> tuple[dict, dict]:    
+def evaluate_all(input_dir, gt_dir) -> tuple[dict, dict]:    
     # load gt as dataframe
-    df_gtr = load_gtr_dataframe()
-
+    df_gtr = load_gtr_dataframe(gt_dir)
+    
     # enumerate sequences for which gt is available
     rmse = dict()
     results = dict()
     for seq in df_gtr["seq"].to_list():
+        
         path_to_traj_data = glob.glob(f"{input_dir}/est_{seq}.csv")
+        # path_to_traj_data = glob.glob(f"{gt_dir}/*/sampled_10Hz.csv", recursive=True)
         xtrz_tf = np.eye(4)
-
         traj_data = np.loadtxt(
             path_to_traj_data[0], 
             delimiter=",",
             skiprows=1 # first row containts column names
         )
-
         ts = traj_data[:, 0]
         pose = traj_data[:, 1:4]
         quat = traj_data[:, [7, 4, 5, 6]]
@@ -261,13 +255,26 @@ def evaluate_all() -> tuple[dict, dict]:
 
 
 def main():
+
+    input_dir = argv[1]
+    output_dir = argv[2]
+
+    #########
+    # PATHS #
+    #########
+    input_dir = os.path.join('/app/input', 'res')    # Input from ingestion program
+    gt_dir = os.path.join('/app/input', 'ref')
+    output_dir = '/app/output/' # To write the scores
+    score_file = os.path.join(output_dir, 'scores.json')          # Scores
+    html_file = os.path.join(output_dir, 'detailed_results.html') # Detailed feedback
+
     print_bar()
     print('Evaluation of SLAM.')
     write_file(html_file, '<h1>Detailed results</h1>') # Create the file to give real-time feedback
     
 
     # Evaluate
-    scores, results = evaluate_all()
+    scores, results = evaluate_all(input_dir, gt_dir)
     print_bar()
     print('Scoring program finished. Writing scores.')
     print(scores)
